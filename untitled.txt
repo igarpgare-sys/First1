@@ -1,0 +1,43 @@
+const express = require("express");
+const fetch = require("node-fetch");
+
+const app = express();
+
+// body limit
+app.use(express.json({ limit: "10mb" }));
+
+// 👉 IMPORTANT: env वापर (safe)
+const API_KEY = process.env.API_KEY;
+
+// test route
+app.get("/", (req, res) => {
+  res.send("✅ Smart Farming AI Server चालू आहे");
+});
+
+// main API
+app.post("/ask", async (req, res) => {
+  try {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(req.body),
+      }
+    );
+
+    const data = await response.json();
+
+    res.json(data);
+
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: "server error" });
+  }
+});
+
+// start server
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log("🚀 Server running on port " + PORT);
+});
